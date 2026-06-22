@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Match - Encuentra tu bebida ideal</title>
+    <style>
+        /* --- AQUÍ ESTÁ EL CSS (ESTILOS) --- */
+        :root {
+            --primary: #4A3321;
+            --primary-light: #795548;
+            --accent: #D7CCC8;
+            --accent-dark: #8D6E63;
+            --bg-light: #FDFBF7;
+            --bg-card: #FFFFFF;
+            --text-dark: #2E1A0C;
+            --text-muted: #6D5D53;
+            --success: #4CAF50;
+            --danger: #E53935;
+            --shadow: 0 4px 20px rgba(74, 51, 33, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: sans-serif; background-color: var(--bg-light); color: var(--text-dark); line-height: 1.6; }
+        header { background: linear-gradient(135deg, var(--primary) 0%, #2b1d12 100%); color: #FFFFFF; padding: 2.5rem 1rem; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.15); }
+        header h1 { font-size: 2.6rem; font-weight: 800; }
+        header p { color: var(--accent); margin-top: 0.5rem; font-size: 1.1rem; }
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+        .card { background-color: var(--bg-card); border-radius: 16px; padding: 1.8rem; box-shadow: var(--shadow); border: 1px solid rgba(215, 204, 200, 0.3); }
+        .login-card { max-width: 500px; margin: 4rem auto; text-align: center; }
+        .login-card h2 { margin-bottom: 0.5rem; color: var(--primary); }
+        .login-card p { color: var(--text-muted); margin-bottom: 1.5rem; }
+        .input-group { display: flex; flex-direction: column; gap: 1rem; }
+        input[type="text"] { padding: 0.8rem 1rem; font-size: 1rem; border: 2px solid var(--accent); border-radius: 8px; outline: none; }
+        input[type="text"]:focus { border-color: var(--primary-light); }
+        button { background-color: var(--primary); color: #FFF; border: none; padding: 0.8rem 1.5rem; font-size: 1rem; font-weight: 600; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; }
+        button:hover { background-color: var(--primary-light); transform: translateY(-1px); }
+        .grid-layout { display: grid; grid-template-columns: 2.5fr 1.2fr; gap: 2rem; }
+        @media (max-width: 900px) { .grid-layout { grid-template-columns: 1fr; } }
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .tab-btn { flex: 1; background-color: var(--accent); color: var(--primary); display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.8rem; }
+        .tab-btn.active { background-color: var(--primary); color: #FFF; }
+        .section-desc { color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem; }
+        .filters-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; background: #F7F4F0; padding: 1.2rem; border-radius: 12px; }
+        .filter-group label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-dark); }
+        .filter-group select { width: 100%; padding: 0.6rem; border-radius: 6px; border: 1px solid var(--accent-dark); background-color: #FFF; font-size: 0.95rem; }
+        .results-heading { margin: 2rem 0 1rem; color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 0.5rem; }
+        .grid-menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+        .drink-item { border: 1px solid #EADBC8; border-radius: 12px; padding: 1.2rem; background: #FFF; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,0.02); }
+        .drink-item:hover { transform: translateY(-4px); box-shadow: 0 6px 15px rgba(74, 51, 33, 0.1); }
+        .drink-item h4 { font-size: 1.1rem; color: var(--primary); margin-bottom: 0.3rem; }
+        .drink-item .price { font-size: 1.2rem; font-weight: 700; color: var(--primary-light); margin-bottom: 1rem; }
+        .toppings-box { background: #FDFBF9; border: 1px dashed var(--accent-dark); padding: 0.6rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.85rem; }
+        .toppings-box label { display: flex; align-items: center; gap: 0.4rem; margin: 0.3rem 0; cursor: pointer; }
+        .cart-card { position: sticky; top: 2rem; display: flex; flex-direction: column; max-height: 85vh; }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--accent); padding-bottom: 0.8rem; }
+        .badge { background-color: var(--primary-light); color: #FFF; padding: 0.2rem 0.6rem; border-radius: 20px; font-size: 0.85rem; font-weight: 700; }
+        .cart-body { flex-grow: 1; overflow-y: auto; margin: 1rem 0; }
+        .cart-empty { color: var(--text-muted); font-style: italic; text-align: center; margin-top: 2rem; }
+        .cart-item { border-bottom: 1px solid #F0EAE5; padding: 0.8rem 0; }
+        .cart-item-title { font-weight: 600; font-size: 0.95rem; }
+        .cart-item-toppings { font-size: 0.8rem; color: var(--text-muted); margin-left: 0.5rem; }
+        .cart-item-subtotal { text-align: right; font-size: 0.9rem; font-weight: 700; color: var(--primary); }
+        .total-row { display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; }
+        .total-price { color: var(--primary-light); font-size: 1.3rem; }
+        .btn-block { width: 100%; margin-top: 0.6rem; }
+        .btn-success { background-color: var(--success); }
+        .btn-success:disabled { background-color: #E0E0E0; cursor: not-allowed; }
+        .btn-danger { background-color: var(--danger); }
+        .btn-danger:disabled { background-color: #E0E0E0; cursor: not-allowed; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-content">
+            <h1 id="header-title">Coffee Match</h1>
+            <p id="header-subtitle">Bienvenido a la experiencia digital de tu cafetería</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card login-card" id="welcome-card">
+            <h2>¡Hola! Cuéntanos tu nombre</h2>
+            <p>Queremos personalizar tu experiencia en Coffee Match.</p>
+            <div class="input-group">
+                <input type="text" id="username" placeholder="Escribe tu nombre aquí..." autocomplete="off">
+                <button onclick="saveName()">Ingresar al Menú</button>
+            </div>
+        </section>
+
+        <section id="main-interface" class="hidden grid-layout">
+            <div class="left-panel">
+                <nav class="tabs">
+                    <button class="tab-btn active" id="tab1" onclick="switchTab(1)">Tu Bebida Ideal</button>
+                    <button class="tab-btn" id="tab2" onclick="switchTab(2)">Menú Completo</button>
+                    <button class="tab-btn" id="tab3" onclick="scanQR()">Escanear QR</button>
+                </nav>
+
+                <div id="content-ideal" class="card">
+                    <h3>Filtra por tus preferencias</h3>
+                    <div class="filters-grid">
+                        <div class="filter-group">
+                            <label>Sabor:</label>
+                            <select id="f-sabor" onchange="filterDrinks()">
+                                <option value="saltar">Cualquiera</option>
+                                <option value="dulce">Dulce</option>
+                                <option value="salado">Salado</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Calorías:</label>
+                            <select id="f-calorias" onchange="filterDrinks()">
+                                <option value="saltar">Cualquiera</option>
+                                <option value="baja">Baja en calorías</option>
+                                <option value="regular">Regular</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Leche:</label>
+                            <select id="f-leche" onchange="filterDrinks()">
+                                <option value="saltar">Cualquiera</option>
+                                <option value="ninguna">Ninguna</option>
+                                <option value="entera">Entera</option>
+                                <option value="almendras">Almendras</option>
+                                <option value="deslactosada">Deslactosada</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label>Azúcar:</label>
+                            <select id="f-azucar" onchange="filterDrinks()">
+                                <option value="saltar">Cualquiera</option>
+                                <option value="normal">Normal</option>
+                                <option value="splenda">Splenda</option>
+                                <option value="ninguna">Ninguna</option>
+                            </select>
+                        </div>
+                    </div>
+                    <h4 class="results-heading">Opciones recomendadas para ti:</h4>
+                    <div id="ideal-results" class="grid-menu"></div>
+                </div>
+
+                <div id="content-menu" class="card hidden">
+                    <h3>Nuestro Menú Completo</h3>
+                    <div id="full-menu" class="grid-menu"></div>
+                </div>
+            </div>
+
+            <aside class="sidebar-panel">
+                <div class="card cart-card">
+                    <div class="cart-header">
+                        <h3>Tu Carrito</h3>
+                        <span id="cart-count" class="badge">0</span>
+                    </div>
+                    <div id="cart-contents" class="cart-body"></div>
+                    <div class="cart-footer">
+                        <div class="total-row">
+                            <span>Total:</span>
+                            <span id="cart-total" class="total-price">MXN $0.00</span>
+                        </div>
+                        <button id="btn-pay" class="btn-block btn-success" onclick="processPayment()" disabled>Proceder al Pago</button>
+                        <button id="btn-cancel" class="btn-block btn-danger" onclick="cancelOrder()" disabled>Cancelar Orden</button>
+                    </div>
+                </div>
+            </aside>
+        </section>
+    </main>
+
+    <script>
+        /* --- AQUÍ ESTÁ EL JAVASCRIPT (LÓGICA PYTHON TRANSFORMARDA) --- */
+        const all_drinks = [
+            {"nombre": "Café Americano", "leche": "ninguna", "sabor": "salado", "calorias": "regular", "azucar": "normal", "toppings": "no", "precio": 3.50 * 17},
+            {"nombre": "Latte", "leche": "entera", "sabor": "salado", "calorias": "regular", "azucar": "normal", "toppings": "si", "precio": 4.00 * 17},
+            {"nombre": "Cappuccino", "leche": "entera", "sabor": "salado", "calorias": "regular", "azucar": "normal", "toppings": "si", "precio": 4.25 * 17},
+            {"nombre": "Té Verde", "leche": "ninguna", "sabor": "salado", "calorias": "baja", "azucar": "normal", "toppings": "no", "precio": 3.00 * 17},
+            {"nombre": "Latte de Almendras", "leche": "almendras", "sabor": "salado", "calorias": "baja", "azucar": "normal", "toppings": "si", "precio": 4.50 * 17},
+            {"nombre": "Mocha Frappuccino", "leche": "entera", "sabor": "dulce", "calorias": "regular", "azucar": "normal", "toppings": "si", "precio": 5.50 * 17},
+            {"nombre": "Café Helado con Splenda", "leche": "ninguna", "sabor": "salado", "calorias": "baja", "azucar": "splenda", "toppings": "si", "precio": 4.00 * 17},
+            {"nombre": "Chocolate Caliente", "leche": "entera", "sabor": "dulce", "calorias": "regular", "azucar": "normal", "toppings": "si", "precio": 4.75 * 17},
+            {"nombre": "Té de Frutas sin Azúcar", "leche": "ninguna", "sabor": "dulce", "calorias": "baja", "azucar": "splenda", "toppings": "no", "precio": 3.25 * 17}
+        ];
+
+        const topping_costs = { 'canela': 0.50 * 17, 'crema': 0.75 * 17, 'chocolate': 0.75 * 17, 'pump': 0.50 * 17, 'fruta': 1.00 * 17, 'chispas': 0.50 * 17, 'cajeta': 0.75 * 17 };
+        let cart = [];
+        let userName = "";
+
+        function saveName() {
+            const input = document.getElementById('username').value.trim();
+            if (input === "") return alert("Por favor ingresa un nombre.");
+            userName = input;
+            document.getElementById('header-title').innerText = `¡Hola, ${userName}!`;
+            document.getElementById('header-subtitle').innerText = "Bienvenido a Coffee Match";
+            document.getElementById('welcome-card').classList.add('hidden');
+            document.getElementById('main-interface').classList.remove('hidden');
+            renderFullMenu();
+            filterDrinks();
+        }
+
+        function switchTab(tabNum) {
+            document.getElementById('tab1').classList.toggle('active', tabNum === 1);
+            document.getElementById('tab2').classList.toggle('active', tabNum === 2);
+            document.getElementById('content-ideal').classList.toggle('hidden', tabNum !== 1);
+            document.getElementById('content-menu').classList.toggle('hidden', tabNum !== 2);
+        }
+
+        function scanQR() { alert("Perfecto, abriendo el lector de códigos QR... ¡Gracias por tu compra en nuestra sucursal!"); }
+
+        function renderFullMenu() {
+            const container = document.getElementById('full-menu');
+            container.innerHTML = "";
+            all_drinks.forEach((drink, index) => { container.appendChild(createDrinkCard(drink, index, 'menu')); });
+        }
+
+        function filterDrinks() {
+            const sabor = document.getElementById('f-sabor').value;
+            const calorias = document.getElementById('f-calorias').value;
+            const leche = document.getElementById('f-leche').value;
+            const azucar = document.getElementById('f-azucar').value;
+            let resultados = [...all_drinks];
+
+            if (sabor !== 'saltar') resultados = resultados.filter(d => d.sabor === sabor);
+            if (calorias !== 'saltar') resultados = resultados.filter(d => d.calorias === calorias);
+            if (leche !== 'saltar') resultados = resultados.filter(d => d.leche === leche);
+            if (azucar !== 'saltar') resultados = resultados.filter(d => d.azucar === azucar);
+
+            const container = document.getElementById('ideal-results');
+            container.innerHTML = "";
+            if (resultados.length === 0) {
+                container.innerHTML = `<p class="cart-empty" style="grid-column: 1/-1;">No encontramos bebidas exactas. ¡Prueba otra combinación!</p>`;
+            } else {
+                resultados.forEach((drink, index) => { container.appendChild(createDrinkCard(drink, index, 'ideal')); });
+            }
+        }
+
+        function createDrinkCard(drink, idx, prefix) {
+            const div = document.createElement('div');
+            div.className = 'drink-item';
+            let toppingsHTML = '';
+            if (drink.toppings === 'si') {
+                toppingsHTML = `<div class="toppings-box" id="toppings-${prefix}-${idx}">
+                    <strong>Extras (MXN):</strong>
+                    ${Object.keys(topping_costs).map(t => `<label><input type="checkbox" value="${t}"> ${t} (+$${topping_costs[t].toFixed(2)})</label>`).join('')}
+                </div>`;
+            }
+            div.innerHTML = `<div><h4>${drink.nombre}</h4><p class="price">MXN $${drink.precio.toFixed(2)}</p>${toppingsHTML}</div>
+                             <button onclick="addToCart('${drink.nombre}', ${drink.precio}, '${prefix}-${idx}')">Agregar</button>`;
+            return div;
+        }
+
+        function addToCart(nombre, precioBase, elementId) {
+            let toppingsSeleccionados = [];
+            let costoToppings = 0;
+            const toppingsContainer = document.getElementById(`toppings-${elementId}`);
+            if (toppingsContainer) {
+                const checkboxes = toppingsContainer.querySelectorAll('input[type="checkbox"]:checked');
+                checkboxes.forEach(cb => {
+                    toppingsSeleccionados.push(cb.value);
+                    costoToppings += topping_costs[cb.value];
+                    cb.checked = false;
+                });
+            }
+            cart.push({ nombre_bebida: nombre, precio_bebida: precioBase, toppings_seleccionados: toppingsSeleccionados, costo_toppings: costoToppings, total_item_price: precioBase + costoToppings });
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const container = document.getElementById('cart-contents');
+            const totalBox = document.getElementById('cart-total');
+            const badge = document.getElementById('cart-count');
+            const btnPay = document.getElementById('btn-pay');
+            const btnCancel = document.getElementById('btn-cancel');
+            badge.innerText = cart.length;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p class="cart-empty">El carrito está vacío.</p>';
+                totalBox.innerText = "MXN $0.00";
+                btnPay.disabled = true; btnCancel.disabled = true;
+                return;
+            }
+            container.innerHTML = "";
+            let finalTotal = 0;
+            cart.forEach((item) => {
+                finalTotal += item.total_item_price;
+                const div = document.createElement('div');
+                div.className = 'cart-item';
+                let toppingsDesc = item.toppings_seleccionados.length > 0 ? `<p class="cart-item-toppings">Extras: ${item.toppings_seleccionados.join(', ')} (+$${item.costo_toppings.toFixed(2)})</p>` : '';
+                div.innerHTML = `<p class="cart-item-title">${item.nombre_bebida}</p>${toppingsDesc}<p class="cart-item-subtotal">Subtotal: $${item.total_item_price.toFixed(2)}</p>`;
+                container.appendChild(div);
+            });
+            totalBox.innerText = `MXN $${finalTotal.toFixed(2)}`;
+            btnPay.disabled = false; btnCancel.disabled = false;
+        }
+
+        function processPayment() {
+            const total = cart.reduce((acc, item) => acc + item.total_item_price, 0);
+            if (confirm(`Total final a pagar: MXN $${total.toFixed(2)}\n\n¿Estás listo para pagar?`)) {
+                alert("Gracias por tu compra. ¡Vuelve pronto!");
+                cart = []; updateCartUI();
+            }
+        }
+
+        function cancelOrder() {
+            if (confirm("¿Cancelar orden?")) { cart = []; updateCartUI(); alert("Orden cancelada."); }
+        }
+    </script>
+</body>
+</html>
